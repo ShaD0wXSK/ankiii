@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A little birthday letter</title>
+<meta name="claude:search" content="A cute animated birthday card web page. Tap the envelope to open a love letter with a birthday note, floating hearts and confetti. Soft pink and plum, minimal, like a digital greeting card.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffe3ec;--paper:#fffafc;--ink:#54254a;--rose:#ee5d8c;--env:#ff9fbd;--flap:#ff86ab;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#2a1430;--paper:#3d2042;--ink:#ffe8f1;--rose:#ff82aa;--env:#c85886;--flap:#b04975}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#2a1430;--paper:#3d2042;--ink:#ffe8f1;--rose:#ff82aa;--env:#c85886;--flap:#b04975}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Gaegu,"Comic Sans MS",cursive;display:grid;place-items:center;padding:24px;text-align:center;overflow-x:hidden}
+h1,.hint{font-family:Fredoka,"Trebuchet MS",sans-serif}
+[hidden]{display:none!important}
+
+#envelope{background:none;border:0;cursor:pointer;color:inherit;animation:bob 2.4s ease-in-out infinite}
+.env{display:block;position:relative;width:240px;height:160px;background:var(--env);border-radius:14px;overflow:hidden}
+.env::before{content:"";position:absolute;inset:0;background:var(--flap);clip-path:polygon(0 0,100% 0,50% 62%)}
+.seal{position:absolute;left:50%;top:58%;translate:-50% -50%;font-size:46px;animation:beat 1.2s infinite}
+.hint{display:block;margin-top:18px;font-size:1.1rem}
+button:focus-visible{outline:3px dashed var(--rose);outline-offset:8px;border-radius:14px}
+
+.letter{position:relative;z-index:1;max-width:440px;background:var(--paper);border-radius:28px;border:3px dashed var(--env);padding:32px 26px;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
+.cake{font-size:56px;display:inline-block;animation:bob 2s ease-in-out infinite}
+h1{font-size:clamp(1.7rem,7vw,2.3rem);color:var(--rose);margin:8px 0 16px;line-height:1.2}
+p{font-size:1.45rem;line-height:1.45;min-height:8.8em}
+#again{margin-top:18px;font:600 1rem Fredoka,sans-serif;background:var(--rose);color:var(--paper);border:0;border-radius:99px;padding:10px 22px;cursor:pointer}
+
+.float{position:fixed;bottom:-40px;pointer-events:none;animation:rise linear forwards}
+.bit{position:fixed;top:-12px;width:9px;height:14px;border-radius:3px;pointer-events:none;animation:fall ease-in forwards}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes beat{15%{scale:1.2}30%{scale:1}}
+@keyframes pop{from{opacity:0;transform:translateY(60px) scale(.7)}}
+@keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.float,.bit{display:none}}
+</style>
+</head>
+<body>
+<button id="envelope">
+  <span class="env"><span class="seal">💗</span></span>
+  <span class="hint">Sona, tap to open</span>
+</button>
+
+<main class="letter" hidden>
+  <div class="cake">🎂</div>
+  <h1>Happy Birthday, Sona! ❤️</h1>
+  <p id="note" aria-live="off"></p>
+  <button id="again">Send more love</button>
+</main>
+
+<script>
+const message = "You’re the best thing that happened to me this year and I want to always be there for you, and I’ll try my best to understand you, make you happy and never hurt you. ❤️";
+const $ = s => document.querySelector(s);
+
+function spawn(cls, setup, life) {
+  const el = document.createElement("span");
+  el.className = cls;
+  el.style.left = Math.random() * 95 + "vw";
+  setup(el);
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), life);
+}
+
+function heart() {
+  spawn("float", el => {
+    el.textContent = ["💗", "💕", "🌸", "✨", "🎈"][Math.floor(Math.random() * 5)];
+    el.style.fontSize = 16 + Math.random() * 20 + "px";
+    el.style.animationDuration = 5 + Math.random() * 4 + "s";
+  }, 9000);
+}
+
+function confetti() {
+  for (let i = 0; i < 70; i++) {
+    spawn("bit", el => {
+      el.style.background = ["#ee5d8c", "#ffc95c", "#8ed8c3", "#b79cff"][i % 4];
+      el.style.animationDuration = 2 + Math.random() * 2 + "s";
+      el.style.animationDelay = Math.random() * .6 + "s";
+    }, 5000);
+  }
+}
+
+function type() {
+  const chars = Array.from(message);
+  let i = 0;
+  (function next() {
+    $("#note").textContent = chars.slice(0, ++i).join("");
+    if (i < chars.length) setTimeout(next, 45);
+  })();
+}
+
+$("#envelope").onclick = () => {
+  $("#envelope").hidden = true;
+  $(".letter").hidden = false;
+  confetti();
+  setTimeout(type, 700);
+  setInterval(heart, 600);
+};
+
+$("#again").onclick = () => {
+  confetti();
+  for (let i = 0; i < 15; i++) setTimeout(heart, i * 80);
+};
+</script>
+</body>
+</html>
